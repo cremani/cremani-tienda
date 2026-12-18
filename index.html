@@ -418,9 +418,9 @@ body.has-cart .fab{bottom:calc(86px + env(safe-area-inset-bottom))}
 .hx-word{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%) skewX(-12deg);font:900 clamp(160px,30vw,520px)/.8 var(--disp);letter-spacing:-.02em;color:rgba(244,234,215,.045);white-space:nowrap;z-index:-1;pointer-events:none;transition:color .6s}
 .hx-glow{position:absolute;left:50%;top:55%;width:min(70vw,720px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,var(--hc,rgba(201,138,63,.35)),transparent);filter:blur(20px);z-index:-1;transition:background .8s}
 .hx-stage{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;padding-left:10vw}
-.hx-img{grid-area:1/1;width:min(34vw,460px);max-height:58vh;object-fit:contain;margin-top:6vh;opacity:0;transform:scale(.82) rotate(-8deg);filter:blur(8px) drop-shadow(0 40px 50px rgba(0,0,0,.6));transition:opacity .55s,transform .9s cubic-bezier(.2,.9,.2,1),filter .6s}
-.hx-img.on{opacity:1;transform:none;filter:blur(0) drop-shadow(0 40px 50px rgba(0,0,0,.6));animation:bob 6s ease-in-out .9s infinite}
-.hx-img.out{opacity:0;transform:scale(1.12) rotate(6deg);filter:blur(10px)}.hx-img:not(.ld){visibility:hidden}
+.hx-img{grid-area:1/1;width:min(34vw,460px);max-height:58vh;object-fit:contain;margin-top:6vh;opacity:0;transform:scale(.82) rotate(-8deg);transition:opacity .55s,transform .9s cubic-bezier(.2,.9,.2,1)}
+.hx-img.on{opacity:1;transform:none;animation:bob 6s ease-in-out .9s infinite}
+.hx-img.out{opacity:0;transform:scale(1.12) rotate(6deg)}.hx-img:not(.ld){visibility:hidden}
 @keyframes bob{50%{transform:translateY(-12px)}}
 .hx-burst{position:absolute;left:50%;top:56%;width:0;height:0;pointer-events:none;z-index:2}
 .hx-burst i{position:absolute;left:0;top:0;width:var(--s);height:var(--s);border-radius:50% 45% 55% 50%;background:var(--bc);opacity:0;animation:pop .95s cubic-bezier(.15,.7,.3,1) forwards}
@@ -921,7 +921,7 @@ const hxItems=[{id:'c-trad',img:'trad',hc:'rgba(201,138,63,.38)'},{id:'t-cala',i
 const hxStage=$('hxStage'),hxList=$('hxList');
 hxStage.innerHTML=hxItems.map((h,i)=>`<img class="hx-img${i?'':' on'}" src="cut-${h.img}.webp" alt="" ${i?'loading="lazy"':''} decoding="async">`).join('');
 hxList.innerHTML=hxItems.map((h,i)=>{const x=byId[h.id];return `<button type="button" aria-pressed="${!i}" data-hx="${i}"><img src="cut-${h.img}.webp" alt="" loading="lazy"><span><b>${x.n}</b><small>${money(x.opts[0].p)}${x.cat==='torta'?' entera':''}</small></span></button>`}).join('');
-[...hxStage.children].forEach(im=>{const ok=()=>im.classList.add('ld');im.complete&&im.naturalWidth?ok():im.addEventListener('load',ok,{once:true})});
+[...hxStage.children].forEach(im=>{const ok=()=>{const d=im.decode?im.decode():Promise.resolve();d.catch(()=>{}).then(()=>requestAnimationFrame(()=>im.classList.add('ld')))};im.complete&&im.naturalWidth?ok():im.addEventListener('load',ok,{once:true})});
 const hxImgs=[...hxStage.children],hxBtns=[...hxList.children];let hxCur=0,hxTimer=0,hxUser=false;
 const GL='ABCDEFGHIJKLMNÑOPQRSTUVWXYZ#%&*+=<>';
 const scramble=(el,txt,dur=520)=>{const t0=performance.now();clearInterval(el._sc);if(reduce){el.textContent=txt;return}
