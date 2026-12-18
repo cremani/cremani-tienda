@@ -420,7 +420,7 @@ body.has-cart .fab{bottom:calc(86px + env(safe-area-inset-bottom))}
 .hx-stage{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;padding-left:10vw}
 .hx-img{grid-area:1/1;width:min(34vw,460px);max-height:58vh;object-fit:contain;margin-top:6vh;opacity:0;transform:scale(.82) rotate(-8deg);filter:blur(8px) drop-shadow(0 40px 50px rgba(0,0,0,.6));transition:opacity .55s,transform .9s cubic-bezier(.2,.9,.2,1),filter .6s}
 .hx-img.on{opacity:1;transform:none;filter:blur(0) drop-shadow(0 40px 50px rgba(0,0,0,.6));animation:bob 6s ease-in-out .9s infinite}
-.hx-img.out{opacity:0;transform:scale(1.12) rotate(6deg);filter:blur(10px)}
+.hx-img.out{opacity:0;transform:scale(1.12) rotate(6deg);filter:blur(10px)}.hx-img:not(.ld){visibility:hidden}
 @keyframes bob{50%{transform:translateY(-12px)}}
 .hx-burst{position:absolute;left:50%;top:56%;width:0;height:0;pointer-events:none;z-index:2}
 .hx-burst i{position:absolute;left:0;top:0;width:var(--s);height:var(--s);border-radius:50% 45% 55% 50%;background:var(--bc);opacity:0;animation:pop .95s cubic-bezier(.15,.7,.3,1) forwards}
@@ -902,12 +902,13 @@ $('track').innerHTML=[...words,...words].map(w=>`<span>${w}</span><i>✦</i>`).j
 /* ───── Portada: frasco que se abre con el scroll ───── */
 const N=120,frames=new Array(N),cv=$('seq'),cx=cv.getContext('2d');let curF=-1;
 const src=i=>`seq-f${String(i+1).padStart(3,'0')}.webp`;
-const loadF=i=>new Promise(r=>{const im=new Image();im.decoding='async';im.onload=()=>{frames[i]=im;r()};im.onerror=r;im.src=src(i)});
+const SH=20,COLS=5;
+const loadS=j=>new Promise(r=>{const im=new Image();im.decoding='async';im.onload=()=>{const fw=im.naturalWidth/COLS,fh=im.naturalHeight/Math.ceil(SH/COLS);for(let k=0;k<SH;k++){const i=j*SH+k;if(i<N)frames[i]={im,sx:(k%COLS)*fw,sy:(k/COLS|0)*fh,fw,fh}}r()};im.onerror=r;im.src=`cuchara-${j+1}.webp`});
 const sizeCv=()=>{const d=Math.min(devicePixelRatio||1,2),r=cv.getBoundingClientRect();cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);curF=-1};
-const drawF=i=>{let k=i;while(k>0&&!frames[k])k--;const im=frames[k];if(!im||k===curF)return;curF=k;
- const W=cv.width,H=cv.height,s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s;cx.fillStyle='#000';cx.fillRect(0,0,W,H);cx.drawImage(im,(W-w)/2,(H-h)/2,w,h)};
+const drawF=i=>{let k=i;while(k>0&&!frames[k])k--;const f=frames[k];if(!f||k===curF)return;curF=k;
+ const W=cv.width,H=cv.height,s=Math.max(W/f.fw,H/f.fh),w=f.fw*s,h=f.fh*s;cx.fillStyle='#000';cx.fillRect(0,0,W,H);cx.drawImage(f.im,f.sx,f.sy,f.fw,f.fh,(W-w)/2,(H-h)/2,w,h)};
 sizeCv();addEventListener('resize',()=>{sizeCv();tick()});
-loadF(0).then(()=>{tick();(async()=>{for(let i=1;i<N;i+=6)await Promise.all([1,2,3,4,5,6].map(o=>i+o-1<N&&loadF(i+o-1)));tick()})();
+loadS(0).then(()=>{tick();(async()=>{for(let j=1;j<Math.ceil(N/SH);j++){await loadS(j);curF=-1;tick()}})();
  let c=0;const t=setInterval(()=>{tick();if(++c>40)clearInterval(t)},250)});
 
 /* ───── Frase palabra por palabra ───── */
@@ -920,6 +921,7 @@ const hxItems=[{id:'c-trad',img:'trad',hc:'rgba(201,138,63,.38)'},{id:'t-cala',i
 const hxStage=$('hxStage'),hxList=$('hxList');
 hxStage.innerHTML=hxItems.map((h,i)=>`<img class="hx-img${i?'':' on'}" src="cut-${h.img}.webp" alt="" ${i?'loading="lazy"':''} decoding="async">`).join('');
 hxList.innerHTML=hxItems.map((h,i)=>{const x=byId[h.id];return `<button type="button" aria-pressed="${!i}" data-hx="${i}"><img src="cut-${h.img}.webp" alt="" loading="lazy"><span><b>${x.n}</b><small>${money(x.opts[0].p)}${x.cat==='torta'?' entera':''}</small></span></button>`}).join('');
+[...hxStage.children].forEach(im=>{const ok=()=>im.classList.add('ld');im.complete&&im.naturalWidth?ok():im.addEventListener('load',ok,{once:true})});
 const hxImgs=[...hxStage.children],hxBtns=[...hxList.children];let hxCur=0,hxTimer=0,hxUser=false;
 const GL='ABCDEFGHIJKLMNÑOPQRSTUVWXYZ#%&*+=<>';
 const scramble=(el,txt,dur=520)=>{const t0=performance.now();clearInterval(el._sc);if(reduce){el.textContent=txt;return}
